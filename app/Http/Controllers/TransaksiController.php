@@ -23,6 +23,18 @@ class TransaksiController extends Controller
         return view('transaksi.create');
     }
 
+    public function show($id)
+{
+    $transaksi = Transaksi::findOrFail($id);
+
+    // Keamanan: Jika bukan admin dan bukan pemilik transaksi, blokir akses
+    if (Auth::user()->role != 'admin' && $transaksi->user_id != Auth::id()) {
+        abort(403, 'Anda tidak memiliki akses ke data ini.');
+    }
+
+    return view('transaksi.show', compact('transaksi'));
+}
+
     public function store(Request $request)
     {
         $request->validate([
